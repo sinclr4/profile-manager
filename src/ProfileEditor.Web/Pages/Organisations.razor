@@ -1,0 +1,122 @@
+@page "/organisations"
+@using ProfileEditor.Contracts.Models
+@inject HttpClient Http
+
+<h1 class="nhsuk-heading-xl">My Organisations</h1>
+
+<div class="nhsuk-form-group">
+    <label class="nhsuk-label" for="search">
+        Search organisations
+    </label>
+    <input class="nhsuk-input" id="search" name="search" type="text" @bind="searchTerm" @bind:event="oninput" @onkeyup="HandleSearch" placeholder="Search by name or ODS code">
+</div>
+
+@if (loading)
+{
+    <div class="nhsuk-loader"></div>
+}
+else if (error != null)
+{
+    <div class="nhsuk-error-summary" role="alert" tabindex="-1">
+        <h2 class="nhsuk-error-summary__title">There is a problem</h2>
+        <div class="nhsuk-error-summary__body">
+            <p>@error</p>
+        </div>
+    </div>
+}
+else if (organisations != null)
+{
+    <p class="nhsuk-body-s">Showing @organisations.Count organisation(s)</p>
+    
+    <table class="nhsuk-table">
+        <thead class="nhsuk-table__head">
+            <tr class="nhsuk-table__row">
+                <th class="nhsuk-table__header" scope="col">ODS Code</th>
+                <th class="nhsuk-table__header" scope="col">Name</th>
+                <th class="nhsuk-table__header" scope="col">Type</th>
+                <th class="nhsuk-table__header" scope="col">Address</th>
+                <th class="nhsuk-table__header" scope="col">Status</th>
+                <th class="nhsuk-table__header" scope="col">Actions</th>
+            </tr>
+        </thead>
+        <tbody class="nhsuk-table__body">
+            @foreach (var org in organisations)
+            {
+                <tr class="nhsuk-table__row">
+                    <td class="nhsuk-table__cell">@org.OdsCode</td>
+                    <td class="nhsuk-table__cell">
+                        <a href="/organisations/@org.OdsCode" class="nhsuk-link">@org.OrganisationName</a>
+                    </td>
+                    <td class="nhsuk-table__cell">@org.OrganisationType</td>
+                    <td class="nhsuk-table__cell">
+                        @if (org.Address != null)
+                        {
+                            <span>@org.Address.Postcode</span>
+                        }
+                    </td>
+                    <td class="nhsuk-table__cell">
+                        <strong class="nhsuk-tag nhsuk-tag--@(org.Status == "Visible" ? "green" : "grey")">
+                            @org.Status
+                        </strong>
+                    </td>
+                    <td class="nhsuk-table__cell">
+                        <a href="/organisations/@org.OdsCode" class="nhsuk-link">Edit</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    
+    @if (organisations.Count == 0)
+    {
+        <div class="nhsuk-panel">
+            <p>No organisations found matching your search.</p>
+        </div>
+    }
+}
+
+@code {
+    private List<OrganisationProfile>? organisations;
+    private List<OrganisationProfile>? allOrganisations;
+    private bool loading = true;
+    private string? error;
+    private string searchTerm = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadOrganisations();
+    }
+
+    private async Task LoadOrganisations()
+    {
+        try
+        {
+            allOrganisations = await Http.GetFromJsonAsync<List<OrganisationProfile>>("/api/organisations");
+            organisations = allOrganisations;
+            loading = false;
+        }
+        catch (Exception ex)
+        {
+            error = $"Failed to load organisations: {ex.Message}";
+            loading = false;
+        }
+    }
+
+    private void HandleSearch()
+    {
+        if (allOrganisations == null) return;
+
+        if (string.IsNullOrWhiteSpace(searchTerm))
+        {
+            organisations = allOrganisations;
+        }
+        else
+        {
+            organisations = allOrganisations
+                .Where(o => 
+                    (o.OrganisationName?.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                    (o.OdsCode?.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ?? false))
+                .ToList();
+        }
+    }
+}

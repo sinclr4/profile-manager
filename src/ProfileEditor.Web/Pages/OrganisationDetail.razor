@@ -1,0 +1,218 @@
+@page "/organisations/{OdsCode}"
+@using ProfileEditor.Contracts.Models
+@using System.Net.Http.Json
+@inject HttpClient Http
+
+<nav class="nhsuk-breadcrumb" aria-label="Breadcrumb">
+    <ol class="nhsuk-breadcrumb__list">
+        <li class="nhsuk-breadcrumb__item"><a class="nhsuk-breadcrumb__link" href="/">Home</a></li>
+        <li class="nhsuk-breadcrumb__item"><a class="nhsuk-breadcrumb__link" href="/organisations">Organisations</a></li>
+        <li class="nhsuk-breadcrumb__item">@OdsCode</li>
+    </ol>
+</nav>
+
+@if (loading)
+{
+    <div class="nhsuk-loader"></div>
+}
+else if (error != null)
+{
+    <div class="nhsuk-error-summary" role="alert" tabindex="-1">
+        <h2 class="nhsuk-error-summary__title">There is a problem</h2>
+        <div class="nhsuk-error-summary__body">
+            <p>@error</p>
+        </div>
+    </div>
+}
+else if (organisation != null)
+{
+    <h1 class="nhsuk-heading-xl">@organisation.OrganisationName</h1>
+    
+    <div class="nhsuk-tabs" data-module="nhsuk-tabs">
+        <h2 class="nhsuk-tabs__title">Contents</h2>
+        <ul class="nhsuk-tabs__list">
+            <li class="nhsuk-tabs__list-item nhsuk-tabs__list-item--selected">
+                <a class="nhsuk-tabs__tab" href="#details">Details</a>
+            </li>
+            <li class="nhsuk-tabs__list-item">
+                <a class="nhsuk-tabs__tab" href="#opening-times">Opening Times</a>
+            </li>
+            <li class="nhsuk-tabs__list-item">
+                <a class="nhsuk-tabs__tab" href="#contacts">Contacts</a>
+            </li>
+            <li class="nhsuk-tabs__list-item">
+                <a class="nhsuk-tabs__tab" href="#services">Services</a>
+            </li>
+        </ul>
+
+        <!-- Details Tab -->
+        <div class="nhsuk-tabs__panel" id="details">
+            <h2 class="nhsuk-heading-l">Organisation Details</h2>
+            <dl class="nhsuk-summary-list">
+                <div class="nhsuk-summary-list__row">
+                    <dt class="nhsuk-summary-list__key">ODS Code</dt>
+                    <dd class="nhsuk-summary-list__value">@organisation.OdsCode</dd>
+                </div>
+                <div class="nhsuk-summary-list__row">
+                    <dt class="nhsuk-summary-list__key">Type</dt>
+                    <dd class="nhsuk-summary-list__value">@organisation.OrganisationType</dd>
+                </div>
+                <div class="nhsuk-summary-list__row">
+                    <dt class="nhsuk-summary-list__key">Status</dt>
+                    <dd class="nhsuk-summary-list__value">
+                        <strong class="nhsuk-tag nhsuk-tag--@(organisation.Status == "Visible" ? "green" : "grey")">
+                            @organisation.Status
+                        </strong>
+                    </dd>
+                </div>
+                <div class="nhsuk-summary-list__row">
+                    <dt class="nhsuk-summary-list__key">Last Updated</dt>
+                    <dd class="nhsuk-summary-list__value">@organisation.UpdatedAt.ToShortDateString()</dd>
+                </div>
+            </dl>
+        </div>
+
+        <!-- Opening Times Tab -->
+        <div class="nhsuk-tabs__panel nhsuk-tabs__panel--hidden" id="opening-times">
+            <h2 class="nhsuk-heading-l">Opening Times</h2>
+            
+            @if (organisation.OpeningTimes?.StandardWeeklyHours != null && organisation.OpeningTimes.StandardWeeklyHours.Count > 0)
+            {
+                <h3 class="nhsuk-heading-m">Standard Weekly Hours</h3>
+                <table class="nhsuk-table">
+                    <thead class="nhsuk-table__head">
+                        <tr class="nhsuk-table__row">
+                            <th class="nhsuk-table__header" scope="col">Day</th>
+                            <th class="nhsuk-table__header" scope="col">Times</th>
+                        </tr>
+                    </thead>
+                    <tbody class="nhsuk-table__body">
+                        @foreach (var day in organisation.OpeningTimes.StandardWeeklyHours)
+                        {
+                            <tr class="nhsuk-table__row">
+                                <td class="nhsuk-table__cell">@day.DayOfWeek</td>
+                                <td class="nhsuk-table__cell">@FormatDayOpeningHours(day)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+
+            <details class="nhsuk-details">
+                <summary class="nhsuk-details__summary">
+                    <span class="nhsuk-details__summary-text">Edit opening times</span>
+                </summary>
+                <div class="nhsuk-details__text">
+                    <p>Opening times editing interface would go here...</p>
+                </div>
+            </details>
+        </div>
+
+        <!-- Contacts Tab -->
+        <div class="nhsuk-tabs__panel nhsuk-tabs__panel--hidden" id="contacts">
+            <h2 class="nhsuk-heading-l">Contact Information</h2>
+            
+            @if (organisation.Contacts?.Primary != null)
+            {
+                <h3 class="nhsuk-heading-m">Primary Contact</h3>
+                <dl class="nhsuk-summary-list">
+                    @if (!string.IsNullOrEmpty(organisation.Contacts.Primary.Telephone))
+                    {
+                        <div class="nhsuk-summary-list__row">
+                            <dt class="nhsuk-summary-list__key">Telephone</dt>
+                            <dd class="nhsuk-summary-list__value">@organisation.Contacts.Primary.Telephone</dd>
+                        </div>
+                    }
+                    @if (!string.IsNullOrEmpty(organisation.Contacts.Primary.Email))
+                    {
+                        <div class="nhsuk-summary-list__row">
+                            <dt class="nhsuk-summary-list__key">Email</dt>
+                            <dd class="nhsuk-summary-list__value">
+                                <a href="mailto:@organisation.Contacts.Primary.Email">@organisation.Contacts.Primary.Email</a>
+                            </dd>
+                        </div>
+                    }
+                    @if (!string.IsNullOrEmpty(organisation.Contacts?.Primary?.Website))
+                    {
+                        <div class="nhsuk-summary-list__row">
+                            <dt class="nhsuk-summary-list__key">Website</dt>
+                            <dd class="nhsuk-summary-list__value">
+                                <a href="@organisation.Contacts.Primary.Website" target="_blank">@organisation.Contacts.Primary.Website</a>
+                            </dd>
+                        </div>
+                    }
+                    @if (organisation.Address != null)
+                    {
+                        <div class="nhsuk-summary-list__row">
+                            <dt class="nhsuk-summary-list__key">Address</dt>
+                            <dd class="nhsuk-summary-list__value">
+                                @organisation.Address.Line1<br/>
+                                @if (!string.IsNullOrEmpty(organisation.Address.Line2))
+                                {
+                                    @organisation.Address.Line2<br/>
+                                }
+                                @organisation.Address.City<br/>
+                                @organisation.Address.Postcode
+                            </dd>
+                        </div>
+                    }
+                </dl>
+            }
+        </div>
+
+        <!-- Services Tab -->
+        <div class="nhsuk-tabs__panel nhsuk-tabs__panel--hidden" id="services">
+            <h2 class="nhsuk-heading-l">Services</h2>
+            
+            @if (organisation.Services?.Published != null && organisation.Services.Published.Count > 0)
+            {
+                <ul class="nhsuk-list nhsuk-list--bullet">
+                    @foreach (var service in organisation.Services.Published)
+                    {
+                        <li>@service.Name</li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <p>No services defined.</p>
+            }
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public string OdsCode { get; set; } = "";
+
+    private OrganisationProfile? organisation;
+    private bool loading = true;
+    private string? error;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await LoadOrganisation();
+    }
+
+    private async Task LoadOrganisation()
+    {
+        try
+        {
+            organisation = await Http.GetFromJsonAsync<OrganisationProfile>($"/api/organisations/{OdsCode}");
+            loading = false;
+        }
+        catch (Exception ex)
+        {
+            error = $"Failed to load organisation: {ex.Message}";
+            loading = false;
+        }
+    }
+
+    private string FormatDayOpeningHours(DayOpeningHours? day)
+    {
+        if (day == null || !day.IsOpen || day.TimeSlots == null || day.TimeSlots.Count == 0)
+            return "Closed";
+
+        return string.Join(", ", day.TimeSlots.Select(ts => $"{ts.Opens} - {ts.Closes}"));
+    }
+}

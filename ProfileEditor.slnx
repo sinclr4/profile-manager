@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ProfileEditor.Api/ProfileEditor.Api.csproj" />
+    <Project Path="src/ProfileEditor.AppHost/ProfileEditor.AppHost.csproj" />
+    <Project Path="src/ProfileEditor.Contracts/ProfileEditor.Contracts.csproj" />
+    <Project Path="src/ProfileEditor.ServiceDefaults/ProfileEditor.ServiceDefaults.csproj" />
+    <Project Path="src/ProfileEditor.Web/ProfileEditor.Web.csproj" />
+    <Project Path="src/ProfileEditor.Worker/ProfileEditor.Worker.csproj" />
+  </Folder>
+</Solution>

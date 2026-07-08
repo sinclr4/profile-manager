@@ -1,0 +1,103 @@
+@page "/"
+@using ProfileEditor.Contracts.Models
+@inject HttpClient Http
+
+<h1 class="nhsuk-heading-xl">Dashboard</h1>
+
+@if (loading)
+{
+    <div class="nhsuk-loader"></div>
+}
+else if (error != null)
+{
+    <div class="nhsuk-error-summary" role="alert" tabindex="-1">
+        <h2 class="nhsuk-error-summary__title">There is a problem</h2>
+        <div class="nhsuk-error-summary__body">
+            <p>@error</p>
+        </div>
+    </div>
+}
+else if (organisations != null)
+{
+    <div class="nhsuk-grid-row">
+        <div class="nhsuk-grid-column-full">
+            <div class="nhsuk-card">
+                <div class="nhsuk-card__content">
+                    <h2 class="nhsuk-card__heading">Quick Stats</h2>
+                    <dl class="nhsuk-summary-list">
+                        <div class="nhsuk-summary-list__row">
+                            <dt class="nhsuk-summary-list__key">Total Organisations</dt>
+                            <dd class="nhsuk-summary-list__value">@organisations.Count</dd>
+                        </div>
+                        <div class="nhsuk-summary-list__row">
+                            <dt class="nhsuk-summary-list__key">Pending Changes</dt>
+                            <dd class="nhsuk-summary-list__value">@pendingChanges</dd>
+                        </div>
+                        <div class="nhsuk-summary-list__row">
+                            <dt class="nhsuk-summary-list__key">Last Updated</dt>
+                            <dd class="nhsuk-summary-list__value">@lastUpdated.ToShortDateString()</dd>
+                        </div>
+                    </dl>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h2 class="nhsuk-heading-l">Your Organisations</h2>
+    
+    <table class="nhsuk-table">
+        <thead class="nhsuk-table__head">
+            <tr class="nhsuk-table__row">
+                <th class="nhsuk-table__header">ODS Code</th>
+                <th class="nhsuk-table__header">Name</th>
+                <th class="nhsuk-table__header">Type</th>
+                <th class="nhsuk-table__header">Status</th>
+                <th class="nhsuk-table__header">Actions</th>
+            </tr>
+        </thead>
+        <tbody class="nhsuk-table__body">
+            @foreach (var org in organisations.Take(5))
+            {
+                <tr class="nhsuk-table__row">
+                    <td class="nhsuk-table__cell">@org.OdsCode</td>
+                    <td class="nhsuk-table__cell">@org.OrganisationName</td>
+                    <td class="nhsuk-table__cell">@org.OrganisationType</td>
+                    <td class="nhsuk-table__cell">
+                        <strong class="nhsuk-tag nhsuk-tag--@(org.Status == "Visible" ? "green" : "grey")">
+                            @org.Status
+                        </strong>
+                    </td>
+                    <td class="nhsuk-table__cell">
+                        <a href="/organisations/@org.OdsCode" class="nhsuk-link">View details</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <p>
+        <a href="/organisations" class="nhsuk-button">View all organisations</a>
+    </p>
+}
+
+@code {
+    private List<OrganisationProfile>? organisations;
+    private bool loading = true;
+    private string? error;
+    private int pendingChanges = 0;
+    private DateTime lastUpdated = DateTime.UtcNow;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            organisations = await Http.GetFromJsonAsync<List<OrganisationProfile>>("/api/organisations");
+            loading = false;
+        }
+        catch (Exception ex)
+        {
+            error = $"Failed to load organisations: {ex.Message}";
+            loading = false;
+        }
+    }
+}

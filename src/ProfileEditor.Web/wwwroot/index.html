@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NHS Profile Editor</title>
+    <base href="/" />
+    <link rel="preload" id="webassembly" />
+    
+    <!-- NHS.UK Frontend CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nhsuk-frontend@8.0.2/dist/nhsuk.min.css" />
+    
+    <link rel="stylesheet" href="css/app.css" />
+    <link rel="icon" type="image/png" href="favicon.png" />
+    <link href="ProfileEditor.Web.styles.css" rel="stylesheet" />
+    <script type="importmap"></script>
+    
+    <style>
+        body {
+            font-family: "Frutiger W01", Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f0f4f5;
+        }
+        
+        #app {
+            min-height: 100vh;
+        }
+        
+        .loading-progress {
+            position: relative;
+            display: block;
+            width: 8rem;
+            height: 8rem;
+            margin: 20vh auto 1rem auto;
+        }
+
+        .loading-progress circle {
+            fill: none;
+            stroke: #005eb8;
+            stroke-width: 0.6rem;
+            transform-origin: 50% 50%;
+            transform: rotate(-90deg);
+        }
+
+        .loading-progress circle:last-child {
+            stroke: #41b6e6;
+            stroke-dasharray: calc(3.141 * var(--blazor-load-percentage, 0%) * 0.8), 500%;
+            transition: stroke-dasharray 0.05s ease-in-out;
+        }
+
+        .loading-progress-text {
+            position: relative;
+            text-align: center;
+            font-weight: bold;
+            color: #005eb8;
+        }
+
+        .loading-progress-text:after {
+            content: var(--blazor-load-percentage-text, "Loading");
+        }
+        
+        #blazor-error-ui {
+            background: lightyellow;
+            bottom: 0;
+            box-shadow: 0 -1px 5px rgba(0, 0, 0, 0.2);
+            display: none;
+            left: 0;
+            padding: 0.6rem 1.25rem 0.7rem 1.25rem;
+            position: fixed;
+            width: 100%;
+            z-index: 1000;
+        }
+
+        #blazor-error-ui .dismiss {
+            cursor: pointer;
+            position: absolute;
+            right: 0.75rem;
+            top: 0.5rem;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="app">
+        <svg class="loading-progress">
+            <circle r="40%" cx="50%" cy="50%" />
+            <circle r="40%" cx="50%" cy="50%" />
+        </svg>
+        <div class="loading-progress-text"></div>
+    </div>
+
+    <div id="blazor-error-ui">
+        An unhandled error has occurred.
+        <a href="." class="reload">Reload</a>
+        <span class="dismiss">🗙</span>
+    </div>
+    
+    <!-- NHS.UK Frontend JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/nhsuk-frontend@8.0.2/dist/nhsuk.min.js"></script>
+    <script>
+        // Initialize NHS.UK components when Blazor loads
+        document.addEventListener('DOMContentLoaded', function() {
+            window.nhsuk.initAll();
+        });
+    </script>
+    
+    <script src="_framework/blazor.webassembly#[.{fingerprint}].js"></script>
+</body>
+
+</html>

@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk.Worker">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>dotnet-ProfileEditor.Worker-c475d958-9abc-48aa-9db3-0e0c1ff76ba9</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Aspire.Azure.Messaging.ServiceBus" Version="13.0.0" />
+    <PackageReference Include="Aspire.Microsoft.Azure.Cosmos" Version="13.0.0" />
+    <PackageReference Include="Azure.Messaging.ServiceBus" Version="7.20.1" />
+    <PackageReference Include="Microsoft.Azure.Cosmos" Version="3.54.0" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.7" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ProfileEditor.Contracts\ProfileEditor.Contracts.csproj" />
+    <ProjectReference Include="..\ProfileEditor.ServiceDefaults\ProfileEditor.ServiceDefaults.csproj" />
+  </ItemGroup>
+</Project>
